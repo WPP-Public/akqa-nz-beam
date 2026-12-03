@@ -64,7 +64,7 @@ abstract class TransferCommand extends Command
     /**
      * Configure the command
      */
-    protected function configure()
+    protected function configure(): void
     {
         // Bypass input validation as this happens before additional options have
         // been added from a TransferMethod. Validation occurs in initialize().
@@ -131,7 +131,7 @@ abstract class TransferCommand extends Command
      * @inheritdoc
      * @throws InvalidConfigurationException
      */
-    protected function initialize(InputInterface $input, OutputInterface $output)
+    protected function initialize(InputInterface $input, OutputInterface $output): void
     {
         $this->config = BeamConfiguration::parseConfig($this->getConfig($input));
 
@@ -145,7 +145,7 @@ abstract class TransferCommand extends Command
      *
      * @throws RuntimeException
      */
-    protected function interact(InputInterface $input, OutputInterface $output)
+    protected function interact(InputInterface $input, OutputInterface $output): void
     {
         $this->registerCancelHandler($output);
 

@@ -19,7 +19,7 @@ class DeploymentResultHelperTest extends TestCase
      */
     protected function setUp(): void
     {
-        $this->object = new DeploymentResultHelper($this->createMock(FormatterHelper::class));
+        $this->object = new DeploymentResultHelper($this->createStub(FormatterHelper::class));
     }
 
     /**

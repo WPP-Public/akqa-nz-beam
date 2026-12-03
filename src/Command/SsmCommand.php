@@ -41,7 +41,7 @@ class SsmCommand extends Command
         parent::__construct($name);
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this->setName('ssm')
             ->setDescription('AWS SSM helpers: write portal credentials, check connectivity, or open a tunnel')
@@ -64,7 +64,7 @@ class SsmCommand extends Command
             ->addConfigOption();
     }
 
-    protected function initialize(InputInterface $input, OutputInterface $output)
+    protected function initialize(InputInterface $input, OutputInterface $output): void
     {
         $this->config = BeamConfiguration::parseConfig($this->getConfig($input));
         $this->assertValidAction($input->getArgument('action'));
@@ -74,7 +74,7 @@ class SsmCommand extends Command
         }
     }
 
-    protected function interact(InputInterface $input, OutputInterface $output)
+    protected function interact(InputInterface $input, OutputInterface $output): void
     {
         if ($input->getArgument('action') === 'status') {
             return;

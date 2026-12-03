@@ -31,6 +31,9 @@ class Compiler
 
     private array $classMap = [];
 
+    /** @var list<string> */
+    private array $autoloadFiles = [];
+
     /**
      * @param int $chmod
      * @param     $compression
@@ -65,7 +68,10 @@ class Compiler
         }
 
         echo $this->runCommand(
-            './vendor/bin/phpunit', "Unit tests failed, check that phpunit is installed", true)->getOutput();
+            './vendor/bin/phpunit',
+            "Unit tests failed, check that phpunit is installed",
+            true
+        )->getOutput();
 
         $process = $this->runCommand(
             'git log --pretty="%H" -n1 HEAD',
@@ -99,21 +105,23 @@ class Compiler
             $this->addFile($phar, $file);
         }
 
-        $finder = new Finder();
-        $finder->files()
-            ->ignoreVCS(true)
-            ->name('*.php')
-            ->exclude('Tests')
-            ->in("$this->vendorDir/herzult/php-ssh/src/")
-            ->in("$this->vendorDir/symfony/console/")
-            ->in("$this->vendorDir/symfony/process/")
-            ->in("$this->vendorDir/symfony/options-resolver/")
-            ->in("$this->vendorDir/symfony/config/")
-            ->in("$this->vendorDir/stecman/symfony-console-completion/src/")
-            ->in("$this->vendorDir/seld/jsonlint/src/");
+        foreach ($this->getRuntimePackages() as $package) {
+            $packageDir = "$this->vendorDir/{$package['name']}";
 
-        foreach ($finder as $file) {
-            $this->addFile($phar, $file);
+            $finder = new Finder();
+            $finder->files()
+                ->ignoreVCS(true)
+                ->name('*.php')
+                ->exclude(['Tests', 'Test', 'tests'])
+                ->in($packageDir);
+
+            foreach ($finder as $file) {
+                $this->addFile($phar, $file);
+            }
+
+            foreach ($package['autoload']['files'] ?? [] as $file) {
+                $this->autoloadFiles[] = "vendor/{$package['name']}/$file";
+            }
         }
 
         // Add autoloader
@@ -151,8 +159,7 @@ class Compiler
      */
     private function getClassesFromContent(string $content): array
     {
-        $tokens   = token_get_all($content);
-        $T_TRAIT  = version_compare(PHP_VERSION, '5.4', '<') ? -1 : T_TRAIT;
+        $tokens = token_get_all($content);
 
         $classes = [];
 
@@ -171,7 +178,7 @@ class Compiler
                     $namespace = '';
                     // If there is a namespace, extract it
                     while (($t = $tokens[++$i]) && is_array($t)) {
-                        if (in_array($t[0], [T_STRING, T_NS_SEPARATOR])) {
+                        if (in_array($t[0], [T_STRING, T_NS_SEPARATOR, T_NAME_QUALIFIED])) {
                             $namespace .= $t[1];
                         }
                     }
@@ -179,7 +186,16 @@ class Compiler
                     break;
                 case T_CLASS:
                 case T_INTERFACE:
-                case $T_TRAIT:
+                case T_TRAIT:
+                case T_ENUM:
+                    // Skip `Foo::class` and anonymous `new class`
+                    $j = $i - 1;
+                    while ($j >= 0 && is_array($tokens[$j]) && $tokens[$j][0] === T_WHITESPACE) {
+                        $j--;
+                    }
+                    if ($j >= 0 && is_array($tokens[$j]) && in_array($tokens[$j][0], [T_DOUBLE_COLON, T_NEW])) {
+                        break;
+                    }
                     // Find the classname
                     while (($t = $tokens[++$i]) && is_array($t)) {
                         if (T_STRING === $t[0]) {
@@ -210,9 +226,14 @@ class Compiler
         }
         $map .= ')';
 
+        $files = '';
+        foreach ($this->autoloadFiles as $file) {
+            $files .= "require_once \$dir.'/$file';\n";
+        }
+
         // phpcs:disable
         $template = file_get_contents($this->rootDir . '/templates/autoloader.php');
-        $content = str_replace('$map', $map, $template);
+        $content = str_replace(['$map', '// $files'], [$map, $files], $template);
 
         $phar->addFromString('vendor/autoload.php', $content);
         // phpcs:enable
@@ -241,6 +262,26 @@ class Compiler
         }
     }
 
+
+    /**
+     * Non-dev packages installed by composer, which need to ship in the phar.
+     *
+     * @return list<array{name: string, autoload?: array<string, mixed>}>
+     */
+    private function getRuntimePackages(): array
+    {
+        $installed = json_decode(
+            file_get_contents("$this->vendorDir/composer/installed.json"),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        );
+        $devPackages = $installed['dev-package-names'] ?? [];
+
+        return array_values(array_filter(
+            $installed['packages'],
+            static fn (array $package): bool => !in_array($package['name'], $devPackages, true)
+        ));
+    }
 
     private function getStub(): string
     {

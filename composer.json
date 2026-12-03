@@ -4,27 +4,27 @@
     "minimum-stability": "stable",
     "config": {
         "platform": {
-            "php": "8.4"
+            "php": "8.4.1"
         }
     },
     "provide": {
         "ext-ssh2": "*"
     },
     "require": {
-        "php": ">=8",
-        "symfony/console": "^7",
-        "symfony/process": "^7",
-        "symfony/options-resolver": "^7",
-        "symfony/config": "^7",
+        "php": ">=8.4.1",
+        "symfony/console": "^7 || ^8",
+        "symfony/process": "^7 || ^8",
+        "symfony/options-resolver": "^7 || ^8",
+        "symfony/config": "^7 || ^8",
         "herzult/php-ssh": "~1.0",
-        "stecman/symfony-console-completion": "^0.14",
-        "seld/jsonlint": "^1.10.0"
+        "stecman/symfony-console-completion": "^0.16",
+        "seld/jsonlint": "^1.12"
     },
     "require-dev": {
-        "phpunit/phpunit": "^12",
+        "phpunit/phpunit": "^13",
         "mikey179/vfsstream": "^1.6.11",
-        "symfony/finder": "^7",
-        "squizlabs/php_codesniffer": "^3.13",
+        "symfony/finder": "^7 || ^8",
+        "squizlabs/php_codesniffer": "^4.0",
         "phpstan/phpstan": "^2.1"
     },
     "scripts": {

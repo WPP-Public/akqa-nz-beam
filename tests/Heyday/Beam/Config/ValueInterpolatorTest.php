@@ -9,7 +9,7 @@ class ValueInterpolatorTest extends TestCase
 {
     public function testProcessSkipsNonStringValues(): void
     {
-        $vcs = $this->createMock(GitLikeVcsProvider::class);
+        $vcs = $this->createStub(GitLikeVcsProvider::class);
         $vcs->method('getBranchForReference')->willReturn('main');
         $vcs->method('resolveReference')->willReturn('abc123');
         $vcs->method('getUserIdentity')->willReturn('Test User <test@example.com>');

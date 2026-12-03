@@ -4,9 +4,11 @@ namespace Heyday\Beam\VcsProvider;
 
 use Heyday\Beam\Exception\InvalidConfigurationException;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
+#[AllowMockObjectsWithoutExpectations]
 class GitTest extends TestCase
 {
     protected $gitMock;
@@ -22,7 +24,7 @@ class GitTest extends TestCase
 
     public function testGetCurrentBranch()
     {
-        $processMock = $this->createMock(
+        $processMock = $this->createStub(
             Process::class
         );
 

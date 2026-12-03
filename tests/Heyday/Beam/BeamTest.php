@@ -4,7 +4,10 @@ namespace Heyday\Beam;
 
 use Heyday\Beam\Exception\InvalidArgumentException;
 use org\bovigo\vfs\vfsStream;
+use Heyday\Beam\DeploymentProvider\DeploymentProvider;
+use Heyday\Beam\VcsProvider\GitLikeVcsProvider;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\MissingOptionsException;
@@ -49,33 +52,44 @@ class BeamTest extends TestCase
      * @param  bool   $exists
      * @param  array  $available
      * @param  string $current
-     * @return MockObject
+     * @return Stub&GitLikeVcsProvider
      */
-    protected function getVcsProviderStub($exists = true, $available = ['master'], $current = 'master')
+    protected function getVcsProviderStub($exists = true, $available = ['master'], $current = 'master'): Stub
     {
-        /** @var MockObject */
-        $vcsProviderStub = $this->createMock('Heyday\Beam\VcsProvider\GitLikeVcsProvider');
-        $vcsProviderStub->expects($this->any())
-            ->method('getCurrentBranch')
-            ->willReturn($current);
-        $vcsProviderStub->expects($this->any())
-            ->method('getAvailableBranches')
-            ->willReturn($available);
-        $vcsProviderStub->expects($this->any())
-            ->method('isValidRef')
-            ->willReturn(true);
-        $vcsProviderStub->expects($this->any())
-            ->method('exists')
-            ->willReturn($exists);
-
-        return $vcsProviderStub;
+        return $this->configureVcsProvider($this->createStub(GitLikeVcsProvider::class), $exists, $available, $current);
     }
 
-    protected function getDeploymentProviderStub()
+    /**
+     * VCS provider double that tests can add expectations to.
+     *
+     * @param  bool   $exists
+     * @param  array  $available
+     * @param  string $current
+     * @return MockObject&GitLikeVcsProvider
+     */
+    protected function getVcsProviderMock($exists = true, $available = ['master'], $current = 'master'): MockObject
     {
-        $deploymentProviderStub = $this->createMock('Heyday\Beam\DeploymentProvider\DeploymentProvider');
+        return $this->configureVcsProvider($this->createMock(GitLikeVcsProvider::class), $exists, $available, $current);
+    }
 
-        return $deploymentProviderStub;
+    /**
+     * @template T of Stub
+     * @param  T $vcsProvider
+     * @return T
+     */
+    private function configureVcsProvider(Stub $vcsProvider, bool $exists, array $available, string $current): Stub
+    {
+        $vcsProvider->method('getCurrentBranch')->willReturn($current);
+        $vcsProvider->method('getAvailableBranches')->willReturn($available);
+        $vcsProvider->method('isValidRef')->willReturn(true);
+        $vcsProvider->method('exists')->willReturn($exists);
+
+        return $vcsProvider;
+    }
+
+    protected function getDeploymentProviderStub(): Stub
+    {
+        return $this->createStub(DeploymentProvider::class);
     }
 
     protected function getCombinedOptions($options)
@@ -165,7 +179,7 @@ class BeamTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage("Working copy can't be used with a locked remote branch");
 
-        $vcsProvider = $this->getVcsProviderStub(
+        $vcsProvider = $this->getVcsProviderMock(
             true,
             [
                 'remotes/origin/master'
@@ -336,7 +350,7 @@ class BeamTest extends TestCase
 
     public function testIsServerLockedRemote()
     {
-        $vcsProvider = $this->getVcsProviderStub(
+        $vcsProvider = $this->getVcsProviderMock(
             true,
             [
                 'remotes/origin/master'
@@ -370,7 +384,7 @@ class BeamTest extends TestCase
 
     public function testIsBranchRemote()
     {
-        $vcsProvider = $this->getVcsProviderStub(true, ['remotes/origin/master']);
+        $vcsProvider = $this->getVcsProviderMock(true, ['remotes/origin/master']);
         $vcsProvider->expects($this->once())
             ->method('isRemote')
             ->with($this->equalTo('remotes/origin/master'))
@@ -425,7 +439,6 @@ class BeamTest extends TestCase
 
         $class = new \ReflectionClass($beam);
         $matchTag = $class->getMethod('matchTag');
-        $matchTag->setAccessible(true);
 
         $tests = [
             'kitten'  => [

@@ -119,7 +119,7 @@ class TransferCommandTest extends TestCase
             $command = new UpCommand();
         } else {
             $command = new class extends TransferCommand {
-                protected function configure()
+                protected function configure(): void
                 {
                     parent::configure();
                     $this->setName('up');
