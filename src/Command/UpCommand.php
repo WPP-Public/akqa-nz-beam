@@ -15,7 +15,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class UpCommand extends TransferCommand
 {
-    protected function configure()
+    protected function configure(): void
     {
         parent::configure();
         $this

@@ -31,7 +31,7 @@ class StatusCommand extends Command
         $this->questionHelper = new QuestionHelper();
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this->setName('status')
             ->setDescription('Show deployed commit status for a server')
@@ -43,7 +43,7 @@ class StatusCommand extends Command
             ->addConfigOption();
     }
 
-    protected function initialize(InputInterface $input, OutputInterface $output)
+    protected function initialize(InputInterface $input, OutputInterface $output): void
     {
         $this->config = BeamConfiguration::parseConfig($this->getConfig($input));
 
@@ -52,7 +52,7 @@ class StatusCommand extends Command
         }
     }
 
-    protected function interact(InputInterface $input, OutputInterface $output)
+    protected function interact(InputInterface $input, OutputInterface $output): void
     {
         if ($input->getArgument('target')) {
             return;

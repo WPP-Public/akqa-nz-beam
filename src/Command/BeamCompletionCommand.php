@@ -15,7 +15,7 @@ use Symfony\Component\Console\Input\ArrayInput;
  */
 class BeamCompletionCommand extends CompletionCommand
 {
-    protected function configure()
+    protected function configure(): void
     {
         parent::configure();
     }

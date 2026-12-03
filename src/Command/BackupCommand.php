@@ -51,7 +51,7 @@ class BackupCommand extends Command
      */
     protected $config;
 
-    protected function configure()
+    protected function configure(): void
     {
         $this->setName('backup')
             ->setDescription('Back up a server\'s database and assets on the server, and verify backups')
@@ -108,7 +108,7 @@ class BackupCommand extends Command
             ->addConfigOption();
     }
 
-    protected function initialize(InputInterface $input, OutputInterface $output)
+    protected function initialize(InputInterface $input, OutputInterface $output): void
     {
         $this->config = BeamConfiguration::parseConfig($this->getConfig($input));
         BeamConfiguration::validateArguments($input, $this->config);

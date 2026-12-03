@@ -13,7 +13,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class InitCommand extends SymfonyCommand
 {
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('init')

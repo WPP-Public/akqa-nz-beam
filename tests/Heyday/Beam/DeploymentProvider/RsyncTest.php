@@ -10,8 +10,10 @@ use Heyday\Beam\Helper\SshRemoteShell;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Process\Process;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
+#[AllowMockObjectsWithoutExpectations]
 class RsyncTest extends TestCase
 {
     /**
@@ -49,7 +51,6 @@ class RsyncTest extends TestCase
     protected function getAccessibleMethod($methodName)
     {
         $method = new \ReflectionMethod(__NAMESPACE__ . '\Rsync', $methodName);
-        $method->setAccessible(true);
 
         return $method;
     }
